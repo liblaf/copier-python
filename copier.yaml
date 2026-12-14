@@ -1,108 +1,75 @@
 # ref: <https://copier.readthedocs.io/en/stable/configuring/>
-# ref: <https://gitlab.com/dreamer-labs/libraries/jinja2-ansible-filters/>
-# ref: <https://jinja.palletsprojects.com/en/stable/templates/>
 
 _answers_file: .config/copier/.copier-answers.python.yaml
 
-_external_data:
-  shared: "{{ answers_file_shared }}"
-
 _skip_if_exists:
-  - .gitignore
-  - .vscode/settings.json
-  - docs/
-  - noxfile.py
-  - pyproject.toml
-  - README.md
-  - src/
-  - zensical.toml
+  - /.gitignore
+  - /.vscode/settings.json
+  - /docs/
+  - /noxfile.py
+  - /pyproject.toml
+  - /README.md
+  - /src/
+  - /zensical.toml
 
 _subdirectory: template
 
 _tasks:
-  - rm --force --recursive --verbose '.config/copier/mise-tasks'
-  - rm --force --verbose '.config/copier/mkdocs.yaml'
-  - rm --force --verbose '.config/linters/.ruff.toml'
-  - rm --force --verbose '.config/linters/pyrightconfig.json'
-  - rm --force --verbose '.config/mise/conf.d/10-python.toml'
-  - rm --force --verbose '.github/workflows/bench.yaml'
-  - rm --force --verbose '.github/workflows/docs.yaml'
-  - rm --force --verbose '.github/workflows/release.yaml'
-  - rm --force --verbose '.github/workflows/test.yaml'
-
-answers_file_shared:
-  type: str
-  help: Path to the shared Copier answers file used to preload project metadata.
-  default: .config/copier/.copier-answers.shared.yaml
+  - - bash
+    - "{{ _copier_conf.src_path }}/tasks/cleanup.sh"
+    - "{{ _copier_conf.answers_file }}"
+  - gh actions-lock --accept-moved --no-narrow --relock
 
 project_name:
   type: str
-  default: "{{ _external_data.shared.project_name }}"
-  when: false
-
-project_name_slug:
-  type: str
-  default: "{{ _external_data.shared.project_name_slug }}"
-  when: false
+  help: Project title shown in the README and docs (e.g., Grapes or Melon)
 
 author_name:
   type: str
-  default: "{{ _external_data.shared.author_name }}"
-  when: false
+  help: Author name for the package and docs (e.g., liblaf)
 
 author_email:
   type: str
-  default: "{{ _external_data.shared.author_email }}"
-  when: false
-
-license:
-  type: str
-  default: "{{ _external_data.shared.license }}"
-  when: false
+  help: Public author email (e.g., 30631553+liblaf@users.noreply.github.com)
 
 github_user:
   type: str
-  default: "{{ _external_data.shared.github_user }}"
-  when: false
+  help: GitHub repository owner (e.g., liblaf in liblaf/grapes)
 
 github_repo:
   type: str
-  default: "{{ _external_data.shared.github_repo }}"
-  when: false
+  help: GitHub repository name without the owner (e.g., grapes or melon)
 
 namespace:
   type: str
-  help: Python package namespace to prepend to the project package. Leave empty for a top-level package.
+  help: |-
+    Enter the namespace prefix for Python imports, if any.
+    For "import liblaf.grapes", enter liblaf.
+    For "import melon", clear the field and press Enter.
   default: "{{ github_user }}"
 
 distribution_name:
   type: str
-  help: Distribution name used for publishing and installation, such as the PyPI project name.
-  default: |-
-    {%- if namespace -%}
-      {{ namespace | replace('.', '-') | replace('/', '-') }}-{{ project_name_slug }}
-    {%- else -%}
-      {{ project_name_slug }}
-    {%- endif -%}
+  help: Enter the name after "pip install" (e.g., liblaf-grapes or melon).
+  default: "{{ [namespace, github_repo] | select | join('-') | replace('.', '-') | replace('/', '-') }}"
 
-package_name:
+import_name:
   type: str
-  help: Importable Python package name. Use dots to separate namespace packages.
-  default: |-
-    {%- if namespace -%}
-      {{ namespace | replace('-', '_') }}.{{ project_name_slug | replace('-', '_') }}
-    {%- else -%}
-      {{ project_name_slug | replace('-', '_') }}
-    {%- endif -%}
+  help: Enter the name after "import" in Python (e.g., liblaf.grapes or melon).
+  default: "{{ [namespace, github_repo] | select | join('.') | replace('-', '_') | replace('/', '.') }}"
 
 package_dir:
   type: str
-  help: Directory under src/ that contains the package code.
-  default: |-
-    {{ package_name | replace('.', '/') }}
+  help: |-
+    Enter the path from src/ to the folder containing __init__.py.
+    For src/liblaf/grapes/, enter liblaf/grapes.
+    For src/melon/, enter melon.
+  default: "{{ import_name | replace('.', '/') }}"
 
 wheel_package_dir:
   type: str
-  help: Top-level directory under src/ to include in the built wheel.
-  default: |-
-    {{ package_dir.split('/') | first }}
+  help: |-
+    Enter the top-level folder under src/ to include in the wheel.
+    For src/liblaf/grapes/, enter liblaf.
+    For src/melon/, enter melon.
+  default: "{{ package_dir.split('/') | first }}"

@@ -24,7 +24,7 @@ dist/
 # Environments
 .venv/
 
-# mkdocs documentation
+# mkdocs/Zensical documentation
 /site/
 
 # Ruff stuff:

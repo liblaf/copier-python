@@ -1,15 +1,11 @@
-from typing import Any
-
 import nox
 
 nox.options.default_venv_backend = "uv"
 nox.options.reuse_existing_virtualenvs = True
-nox.options.tags = ["test"]
-PYPROJECT: dict[str, Any] = nox.project.load_toml("pyproject.toml")
-PYTHON_VERSIONS: list[str] = nox.project.python_versions(PYPROJECT)
+PYTHON_VERSIONS = nox.project.python_versions(nox.project.load_toml())
 
 
-def _install(s: nox.Session, *, resolution: str) -> None:
+def _pytest(s: nox.Session, *args: str, resolution: str) -> None:
     s.install(
         "--exact",
         "--strict",
@@ -19,16 +15,12 @@ def _install(s: nox.Session, *, resolution: str) -> None:
         "test",
         env={"UV_RESOLUTION": resolution},
     )
+    s.run("pytest", *args, *s.posargs, success_codes=[0, 5])
 
 
-def _pytest(s: nox.Session, *args: str) -> None:
-    s.run("pytest", *args, *s.posargs, env={"EAGER_IMPORT": "1"}, success_codes=[0, 5])
-
-
-@nox.session(tags=["bench"])
+@nox.session(tags=["bench"], default=False)
 def bench(s: nox.Session) -> None:
-    _install(s, resolution="highest")
-    _pytest(s, "-m", "benchmark", "--codspeed")
+    _pytest(s, "--codspeed", resolution="highest")
 
 
 @nox.session(python=PYTHON_VERSIONS, tags=["test"])
@@ -40,5 +32,4 @@ def bench(s: nox.Session) -> None:
     ],
 )
 def test(s: nox.Session, resolution: str) -> None:
-    _install(s, resolution=resolution)
-    _pytest(s, "--cov")
+    _pytest(s, "--cov", resolution=resolution)

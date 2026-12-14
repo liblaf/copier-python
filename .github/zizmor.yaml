@@ -1,0 +1,10 @@
+# $schema: https://raw.githubusercontent.com/woodruffw/zizmor/main/support/zizmor.schema.json
+# ref: <https://docs.zizmor.sh/configuration/>
+
+rules:
+  unpinned-uses:
+    ignore:
+      - python-bench.yaml
+      - python-docs.yaml
+      - python-release.yaml
+      - python-test.yaml

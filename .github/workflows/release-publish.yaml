@@ -10,40 +10,32 @@ on:
     types:
       - closed
 
+permissions:
+  contents: read
+
 jobs:
-  release-draft:
-    name: Create Release
-    permissions:
-      contents: write
+  release:
+    name: Release
     if: startsWith(github.head_ref, 'release-please/') && github.event.pull_request.merged
     runs-on: ubuntu-latest
     environment:
-      name: release-please
+      name: bot
       deployment: false
     steps:
-      - id: auth
-        name: Auth
-        uses: liblaf/actions/auth@3760e21400b668f031c052478945ea3555a1c39d # v3
+      - id: app-token
+        name: Create GitHub App Token
+        uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          token: ${{ steps.auth.outputs.token }}
-      - id: version
-        name: Get version
+          permission-contents: write
+      - name: Release
         run: |-
           tag="$(awk '{ print $NF }' <<< "$TITLE")"
-          version="${tag#'v'}"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          gh release create "$tag" --draft=false --notes "$NOTES" --target "$TARGET" --title "$tag"
         env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          NOTES: ${{ github.event.pull_request.body }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha }}
           TITLE: ${{ github.event.pull_request.title }}
-      - name: Create release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
-        with:
-          body: ${{ github.event.pull_request.body }}
-          tag_name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.event.pull_request.merge_commit_sha }}
-          token: ${{ steps.auth.outputs.token }}

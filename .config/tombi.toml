@@ -1,5 +1,5 @@
 #:schema https://www.schemastore.org/tombi.json
-# ref: <https://tombi-toml.github.io/tombi/docs/configuration/>
+# ref: <https://tombi-toml.github.io/tombi/main/docs/configuration/>
 
 [files]
 include = ["**/*.toml", "**/*.toml.jinja"]

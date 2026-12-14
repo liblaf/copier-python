@@ -13,7 +13,11 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 env:
+  # ref: <https://force-color.org/>
   FORCE_COLOR: 1
 
 jobs:
@@ -24,24 +28,28 @@ jobs:
       sessions: ${{ steps.collect.outputs.sessions }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
-      - name: Install dependencies
-        run: uv sync --active --frozen --all-packages
+      - name: Install Nox
+        run: uv sync --only-group nox --locked
       - id: collect
-        name: Collect
+        name: Collect Sessions
+        shell: bash
         run: |-
-          echo "sessions=$(
+          printf 'sessions=%s\n' "$(
             nox --list-sessions --json --tags 'test' |
-              jq --compact-output '[.[].session]'
+              jq --compact-output 'map(.session)'
           )" >> "$GITHUB_OUTPUT"
 
   test:
     name: Test
     permissions:
+      contents: read
       id-token: write
     needs:
       - collect
@@ -49,26 +57,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # I don't know why, but it is present in Codecov's documentation
+          persist-credentials: false
+          fetch-depth: 0
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
-      - name: Install dependencies
-        run: uv sync --active --frozen --all-packages
+      - name: Install Nox
+        run: uv sync --only-group nox --locked
       - name: Test
-        run: nox --session '${{ matrix.session }}'
+        env:
+          SESSION: ${{ matrix.session }}
+        run: nox --session "$SESSION"
       - if: success() || failure()
         name: Upload coverage
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@v7
         with:
-          report_type: coverage
           use_oidc: true
       - if: success() || failure()
         name: Upload test results
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@v7
         with:
           report_type: test_results
           use_oidc: true

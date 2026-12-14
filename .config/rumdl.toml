@@ -3,4 +3,5 @@
 # DO NOT EDIT!
 
 [global]
-extend-disable = ["MD001", "MD013", "MD033", "MD036", "MD041"]
+disable = ["MD001", "MD013", "MD033", "MD036", "MD041"]
+extend-enable = ["MD060"]

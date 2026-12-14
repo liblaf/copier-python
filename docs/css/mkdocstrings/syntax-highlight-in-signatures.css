@@ -11,7 +11,8 @@
 }
 
 /* Fancier color for built-in types (only useful when cross-references are used). */
-.doc-signature .n
+.doc-signature
+	.n
 	> a[href^="https://docs.python.org/"][href*="/functions.html#"],
 .doc-signature
 	.n

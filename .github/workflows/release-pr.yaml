@@ -8,9 +8,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  pull-requests: read
+
 env:
-  GIT_CLIFF_CONFIG_URL: https://raw.githubusercontent.com/liblaf/copier-release/refs/heads/main/cliff.toml
-  GIT_LFS_SKIP_PUSH: true
+  GIT_CLIFF_CONFIG_URL: https://raw.githubusercontent.com/liblaf/copier-release/refs/heads/main/.config/cliff.toml
   GIT_LFS_SKIP_SMUDGE: true
 
 concurrency:
@@ -18,90 +21,88 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  version:
-    name: Version
-    if: >-
-      ${{ !startsWith(github.event.head_commit.message, 'chore(release): ') }}
+  bump:
+    name: Bump
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
     outputs:
-      bumped: ${{ steps.version.outputs.bumped }}
-      release-as: ${{ steps.version.outputs.release-as }}
-      tag: ${{ steps.version.outputs.tag }}
-      version: ${{ steps.version.outputs.version }}
+      bumped: ${{ steps.bump.outputs.content == 'true' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - name: Install git-cliff
-        uses: taiki-e/install-action@9114bf4d891761788c546334fd37538eae1bf8b3 # v2
+      - id: bump
+        name: Bump
+        uses: orhun/git-cliff-action@v4
         with:
-          tool: git-cliff
-      - id: version
-        name: Next version
-        uses: liblaf/actions/next-version@3760e21400b668f031c052478945ea3555a1c39d # v3
+          args: --verbose --unreleased --bump --strip all
         env:
-          GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GIT_CLIFF_TEMPLATE: |-
+            {%- if not previous or version != previous.version -%}
+              true
+            {%- endif -%}
 
-  release-pr:
+  create-pr:
     name: Create PR
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
     needs:
-      - version
-    if: needs.version.outputs.bumped == 'true'
+      - bump
+    if: needs.bump.outputs.bumped == 'true'
     runs-on: ubuntu-latest
     environment:
-      name: release-please
+      name: bot
       deployment: false
     steps:
-      - id: auth
-        name: Auth
-        uses: liblaf/actions/auth@3760e21400b668f031c052478945ea3555a1c39d # v3
+      - id: app-token
+        name: Create GitHub App Token
+        uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - name: Install rumdl
-        run: pipx install rumdl
-      - name: Generate changelog
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
-        env:
-          GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
-          GIT_CLIFF_TAG: ${{ needs.version.outputs.tag }}
-          OUTPUT: CHANGELOG.md
-      - name: Format changelog
-        run: rumdl fmt CHANGELOG.md
-      - name: Generate PR body
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
+      - id: cliff
+        name: Generate Changelog
+        uses: orhun/git-cliff-action@v4
         with:
-          args: --verbose --unreleased --strip all
+          args: --verbose --bump
         env:
           GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
-          GIT_CLIFF_TAG: ${{ needs.version.outputs.tag }}
+          OUTPUT: CHANGELOG.md
+      - name: Generate Pull Request Body
+        uses: orhun/git-cliff-action@v4
+        with:
+          args: --verbose --unreleased --bump --strip all
+        env:
+          GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
           OUTPUT: ${{ runner.temp }}/body.md
-      - name: Format PR body
-        run: rumdl fmt '${{ runner.temp }}/body.md'
+      - name: rumdl
+        uses: rvben/rumdl@v0
+        with:
+          command: fmt
+          path: >-
+            ${{ runner.temp }}/body.md
+            CHANGELOG.md
       - if: hashFiles('package.json')
         name: Bump package.json
-        run: npm version '${{ needs.version.outputs.version }}' --no-git-tag-version
-      - name: Create PR
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
+        run: npm version --no-git-tag-version "$VERSION"
+        env:
+          VERSION: ${{ steps.cliff.outputs.version }}
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ steps.auth.outputs.token }}
-          commit-message: "chore(release): ${{ needs.version.outputs.tag }}"
+          token: ${{ steps.app-token.outputs.token }}
+          commit-message: "chore(release): ${{ steps.cliff.outputs.version }}"
           branch: release-please/${{ github.ref_name }}
           delete-branch: true
           sign-commits: true
-          title: "chore(release): ${{ needs.version.outputs.tag }}"
+          title: "chore(release): ${{ steps.cliff.outputs.version }}"
           body-path: ${{ runner.temp }}/body.md
-          labels: |-
-            automerge
-            release-please
+          labels: "autorelease: pending"
           assignees: ${{ github.repository_owner }}
