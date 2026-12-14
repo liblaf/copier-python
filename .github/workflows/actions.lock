@@ -11,11 +11,16 @@ workflows:
         - 'rvben/rumdl@v0'
     '.github/workflows/release-publish.yaml':
         - 'actions/create-github-app-token@v3'
+    '.github/workflows/shared-copier-update.yaml':
+        - 'actions/checkout@v7'
+        - 'actions/create-github-app-token@v3'
+        - 'peter-evans/create-pull-request@v8'
     '.github/workflows/shared-mega-linter.yaml':
         - 'actions/checkout@v7'
+        - 'actions/create-github-app-token@v3'
         - 'actions/upload-artifact@v7'
-        - 'autofix-ci/action@v1'
         - 'liblaf/megalinter-custom-flavor-all@main'
+        - 'peter-evans/create-pull-request@v8'
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'
@@ -32,14 +37,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'autofix-ci/action@v1':
-        ref: 'v1'
-        commit: 'sha1-c5b2d67aa2274e7b5a18224e8171550871fc7e4a'
-        owner_id: 114818642
-        repo_id: 544055925
     'liblaf/megalinter-custom-flavor-all@main':
         ref: 'main'
-        commit: 'sha1-5a088c8ed7daefeaf5a5c360c6f9fec016da865a'
+        commit: 'sha1-6ae580b1276df1bc303a69e7bbf5e20f0c81c425'
         owner_id: 30631553
         repo_id: 1195920831
     'orhun/git-cliff-action@v4':
@@ -49,7 +49,7 @@ dependencies:
         repo_id: 377964066
     'peter-evans/create-pull-request@v8':
         ref: 'v8'
-        commit: 'sha1-3ffccacd46053766916f087ce41d627c0b8cf2d1'
+        commit: 'sha1-197560e40247a4a511e4a792e6dbcfbcabd37b03'
         owner_id: 18365890
         repo_id: 197176365
     'rvben/rumdl@v0':

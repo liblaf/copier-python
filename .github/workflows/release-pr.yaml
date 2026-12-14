@@ -37,7 +37,7 @@ jobs:
         name: Bump
         uses: orhun/git-cliff-action@v4
         with:
-          args: --verbose --unreleased --bump --strip all
+          args: --unreleased --bump --strip all
         env:
           GIT_CLIFF_TEMPLATE: |-
             {%- if not previous or version != previous.version -%}
@@ -71,14 +71,14 @@ jobs:
         name: Generate Changelog
         uses: orhun/git-cliff-action@v4
         with:
-          args: --verbose --bump
+          args: --bump
         env:
           GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
           OUTPUT: CHANGELOG.md
       - name: Generate Pull Request Body
         uses: orhun/git-cliff-action@v4
         with:
-          args: --verbose --unreleased --bump --strip all
+          args: --unreleased --bump --strip all
         env:
           GIT_CLIFF_CONFIG_URL: ${{ env.GIT_CLIFF_CONFIG_URL }}
           OUTPUT: ${{ runner.temp }}/body.md
