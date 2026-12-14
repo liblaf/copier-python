@@ -2,6 +2,7 @@
 
 [tool.ruff]
 extend-exclude = ["template/**"]
+force-exclude = true
 
 [[tool.ty.overrides]]
 include = ["template/**"]
