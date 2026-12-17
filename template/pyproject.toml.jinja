@@ -37,7 +37,7 @@ build = ["check-wheel-contents>=0.6", "twine>=7"]
 docs = ["griffe-fieldz>=0.5", "griffe-pydantic>=1", "griffe-warnings-deprecated>=1", "mkdocstrings[python]>=1", "zensical>=0.1"]
 lint = ["import-linter>=2", "ruff>=0.17", "ty>=1"]
 nox = ["nox>=2026"]
-test = ["pytest>=9", "pytest-codspeed>=5", "pytest-cov>=7", "pytest-randomly>=5"]
+test = ["pytest>=9.1", "pytest-codspeed>=5", "pytest-cov>=7", "pytest-randomly>=5"]
 
 [build-system]
 requires = ["hatch-vcs>=0.5", "hatchling>=1"]
@@ -72,8 +72,9 @@ name = "Acyclic siblings"
 type = "acyclic_siblings"
 
 [tool.pytest]
-addopts = ["--doctest-modules", "--import-mode=importlib", "--junitxml=junit.xml", "--showlocals"]
+addopts = ["--doctest-modules", "--import-mode=importlib", "--junitxml=junit.xml", "--report-chars=a", "--showlocals"]
 consider_namespace_packages = true
+filterwarnings = ["error"]
 junit_family = "legacy"
 strict = true
 testpaths = ["benches", "src", "tests"]
