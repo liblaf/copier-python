@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Changelog](https://github.com/conventional-changelog/conventional-changelog-config-spec/blob/master/versions/2.2.0/README.md),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.2.1](https://github.com/liblaf/copier-python/releases/tag/v0.2.1) - 2026-12-17
+
+### ✨ Features
+
+- **(template)** treat test and documentation warnings as errors - [4e35cd2](https://github.com/liblaf/copier-python/commit/4e35cd2c3f2b5bcaf0988bc30fb6ac90d2c86fe8) by [@liblaf](https://github.com/liblaf)
+
+### ❤️ Contributors
+
+- [@liblaf](https://github.com/liblaf)
+
 ## [v0.2.0](https://github.com/liblaf/copier-python/releases/tag/v0.2.0) - 2026-12-14
 
 ### 💥 BREAKING CHANGES
@@ -21,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ❤️ Contributors
 
+- [@liblaf-ci\[bot\]](https://github.com/apps/liblaf-ci) made their first contribution in [\#186](https://github.com/liblaf/copier-python/pull/186)
 - [@liblaf](https://github.com/liblaf)
 
 ## [v0.1.55](https://github.com/liblaf/copier-python/releases/tag/v0.1.55) - 2026-11-01
