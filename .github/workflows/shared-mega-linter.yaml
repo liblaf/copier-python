@@ -28,14 +28,14 @@ jobs:
     environment:
       name: bot
       deployment: false
+    env:
+      APPLY_FIXES: >-
+        ${{ (github.event_name == 'push' ||
+            github.event.pull_request.head.repo.full_name == github.repository)
+            && 'all' || 'none' }}
     steps:
       - id: app-token
-        if: >-
-          github.actor != 'dependabot[bot]' &&
-          (
-            github.event_name == 'push' ||
-            github.event.pull_request.head.repo.full_name == github.repository
-          )
+        if: env.APPLY_FIXES == 'all'
         name: Create GitHub App Token
         uses: actions/create-github-app-token@v3
         with:
@@ -64,12 +64,11 @@ jobs:
             megalinter-reports
           include-hidden-files: true
       - if: success() || failure()
-        name: Add Summary
+        name: Cleanup
         run: |-
-          cp --verbose 'megalinter-reports/megalinter-report.md' "$GITHUB_STEP_SUMMARY"
-          cp --verbose --target-directory='${{ runner.temp }}' 'megalinter-reports/megalinter-report.md'
+          cp --verbose --target-directory="$RUNNER_TEMP" 'megalinter-reports/megalinter-report.md'
           sudo rm --force --recursive 'mega-linter.log' 'megalinter-reports/'
-      - if: steps.app-token.outcome == 'success' && (success() || failure())
+      - if: steps.app-token.outcome == 'success' && !cancelled()
         name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
         with:

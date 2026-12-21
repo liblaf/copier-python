@@ -32,19 +32,17 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
-      - name: Install Nox
-        run: uv sync --only-group nox --locked
+      - name: Install Dependencies
+        run: uv sync --only-group 'ci' --locked
       - id: collect
         name: Collect Sessions
-        shell: bash
         run: |-
-          printf 'sessions=%s\n' "$(
-            nox --list-sessions --json --tags 'bench' |
-              jq --compact-output 'map(.session)'
-          )" >> "$GITHUB_OUTPUT"
-      - name: Benchmark
-        if: steps.collect.outputs.sessions != '[]'
+          nox --list-sessions --json --tags 'bench' |
+            jq --raw-output 'map(.session) | "sessions=\(.)"' >> "$GITHUB_OUTPUT"
+      - if: steps.collect.outputs.sessions != '[]'
+        name: Run Benchmarks
         uses: CodSpeedHQ/action@v5
         with:
           run: nox --tags 'bench'
-          mode: simulation,walltime,memory
+          mode: simulation,memory
+          allow-empty: true

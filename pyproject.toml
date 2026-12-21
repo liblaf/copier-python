@@ -1,8 +1,7 @@
 #:schema https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/pyproject.json
 
-[tool.ruff]
-extend-exclude = ["template/**"]
-force-exclude = true
+[tool.ruff.lint]
+exclude = ["template/**"]
 
 [[tool.ty.overrides]]
 include = ["template/**"]

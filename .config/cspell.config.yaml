@@ -11,10 +11,8 @@ words:
   - bfadeab
   - chtml
   - codspeedhq
-  - direnv
   - envrc
   - fieldz
-  - golangci
   - grimp
   - hynek
   - kwargs
@@ -22,10 +20,10 @@ words:
   - lucide
   - mkdocs
   - mkdocstrings
-  - nox
   - noxfile
   - numpy
   - orhun
+  - pipx
   - pycache
   - pydantic
   - pydocstyle
@@ -39,7 +37,6 @@ words:
   - rumdl
   - rvben
   - sdist
-  - shfmt
   - stylua
   - taiki
   - tombi

@@ -35,16 +35,14 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
-      - name: Install Nox
-        run: uv sync --only-group nox --locked
+      - name: Install Dependencies
+        run: uv sync --only-group 'ci' --locked
       - id: collect
         name: Collect Sessions
         shell: bash
         run: |-
-          printf 'sessions=%s\n' "$(
-            nox --list-sessions --json --tags 'test' |
-              jq --compact-output 'map(.session)'
-          )" >> "$GITHUB_OUTPUT"
+          nox --list-sessions --json --tags 'test' |
+            jq --raw-output 'map(.session) | "sessions=\(.)"' >> "$GITHUB_OUTPUT"
 
   test:
     name: Test
@@ -65,9 +63,9 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
-      - name: Install Nox
-        run: uv sync --only-group nox --locked
-      - name: Test
+      - name: Install Dependencies
+        run: uv sync --only-group 'ci' --locked
+      - name: Run Tests
         env:
           SESSION: ${{ matrix.session }}
         run: nox --session "$SESSION"
@@ -75,11 +73,13 @@ jobs:
         name: Upload coverage
         uses: codecov/codecov-action@v7
         with:
+          handle_no_reports_found: true
           use_oidc: true
       - if: success() || failure()
         name: Upload test results
         uses: codecov/codecov-action@v7
         with:
+          handle_no_reports_found: true
           report_type: test_results
           use_oidc: true
     strategy:
