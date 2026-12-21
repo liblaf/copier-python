@@ -39,7 +39,7 @@ dependencies:
         repo_id: 192625955
     'liblaf/megalinter-custom-flavor-all@main':
         ref: 'main'
-        commit: 'sha1-6ae580b1276df1bc303a69e7bbf5e20f0c81c425'
+        commit: 'sha1-f95c26a0878b4393f064e02cfe73bdc21ec0cd1a'
         owner_id: 30631553
         repo_id: 1195920831
     'orhun/git-cliff-action@v4':
@@ -54,6 +54,6 @@ dependencies:
         repo_id: 197176365
     'rvben/rumdl@v0':
         ref: 'v0'
-        commit: 'sha1-237760b9734bb27a55594226f9a5aa91eeb33d90'
+        commit: 'sha1-205caedb219a954402c061503bf9402bf0d90d8b'
         owner_id: 5196381
         repo_id: 940812004

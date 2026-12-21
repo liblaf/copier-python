@@ -3,14 +3,14 @@
 # DO NOT EDIT!
 
 [tasks.actions-lock]
-description = "TODO"
+description = "Refresh GitHub Actions dependency pins in actions.lock"
 run = "gh actions-lock --accept-moved --no-narrow --relock"
 
 [tasks.copier-update]
 description = "Reapply all Copier templates using their saved answers"
-file = "https://cdn.jsdelivr.net/gh/liblaf/copier-shared@6fa140aae5ce918bb9e1d622eac650a0f648bf33/mise-tasks/copier-update.sh"
+file = "https://cdn.jsdelivr.net/gh/liblaf/copier-shared@363d3f029dc52a02dbde5d684ef66032d3509481/mise-tasks/copier-update.sh"
 interactive = true
 
 [tasks.cspell-init]
 description = "Regenerate the CSpell config from unrecognized words in the project"
-file = "https://cdn.jsdelivr.net/gh/liblaf/copier-shared@6fa140aae5ce918bb9e1d622eac650a0f648bf33/mise-tasks/cspell-init.sh"
+file = "https://cdn.jsdelivr.net/gh/liblaf/copier-shared@363d3f029dc52a02dbde5d684ef66032d3509481/mise-tasks/cspell-init.sh"

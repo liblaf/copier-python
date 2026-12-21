@@ -34,16 +34,6 @@ repos:
       - id: ty
         args:
           - --isolated
-  - repo: https://github.com/biomejs/pre-commit
-    rev: v2.6.11
-    hooks:
-      - id: biome-check
-        types_or:
-          - javascript
-          - jsx
-          - ts
-          - tsx
-          - css
   - repo: https://github.com/cpplint/cpplint
     rev: 2.0.2
     hooks:
