@@ -9,6 +9,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Changelog](https://github.com/conventional-changelog/conventional-changelog-config-spec/blob/master/versions/2.2.0/README.md),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.2.2](https://github.com/liblaf/copier-python/releases/tag/v0.2.2) - 2026-12-21
+
+### 🐛 Bug Fixes
+
+- **(cleanup)** skip nested Git repositories and Copier projects - [23b3bd7](https://github.com/liblaf/copier-python/commit/23b3bd70c0075a9d408733a945c733e081f877ae) by [@liblaf](https://github.com/liblaf)
+- **(ruff)** honor exclusions for explicitly passed files - [fa7a4a1](https://github.com/liblaf/copier-python/commit/fa7a4a1f93025bc648b0bcad757a900e04528197) by [@liblaf](https://github.com/liblaf)
+
+### 📝 Documentation
+
+- **(readme)** expand setup, development, CI, and recopy guidance - [20e1cd4](https://github.com/liblaf/copier-python/commit/20e1cd4c4772648cf2b9610ca5ab3cd2f043902b) by [@liblaf](https://github.com/liblaf)
+
+### ❤️ Contributors
+
+- [@liblaf](https://github.com/liblaf)
+
 ## [v0.2.1](https://github.com/liblaf/copier-python/releases/tag/v0.2.1) - 2026-12-21
 
 ### ✨ Features
@@ -17,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ❤️ Contributors
 
+- [@liblaf-ci\[bot\]](https://github.com/apps/liblaf-ci)
 - [@liblaf](https://github.com/liblaf)
 - [@liblaf-copier\[bot\]](https://github.com/apps/liblaf-copier)
 
